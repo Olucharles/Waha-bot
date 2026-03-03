@@ -1,0 +1,2540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WAHA — WhatsApp Automation</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Cabinet+Grotesk:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0d1117;
+  --ink2: #161b22;
+  --ink3: #1c2128;
+  --surface: #21262d;
+  --border: rgba(255,255,255,0.06);
+  --border-hover: rgba(37,211,102,0.3);
+  --wa: #25D366;
+  --wa-light: #2ecc71;
+  --wa-dim: rgba(37,211,102,0.08);
+  --wa-glow: rgba(37,211,102,0.25);
+  --text: #f0f6fc;
+  --text2: #8b949e;
+  --text3: #6e7681;
+  --accent: #58a6ff;
+  --danger: #f85149;
+  --warn: #e3b341;
+  --purple: #bc8cff;
+  --radius: 16px;
+  --sidebar: 260px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--ink);
+  color: var(--text);
+  font-family: 'Cabinet Grotesk', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  overflow: hidden;
+  height: 100vh;
+}
+
+/* ═══════════════════════════════
+   SIDEBAR
+═══════════════════════════════ */
+.sidebar {
+  width: var(--sidebar);
+  background: var(--ink2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 10;
+}
+
+.sidebar-brand {
+  padding: 28px 24px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.brand-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.brand-icon {
+  width: 38px; height: 38px;
+  background: linear-gradient(135deg, var(--wa), #128c7e);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 19px;
+  box-shadow: 0 0 20px var(--wa-glow);
+}
+.brand-name {
+  font-family: 'Clash Display', sans-serif;
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.brand-tagline {
+  font-size: 0.72rem;
+  color: var(--text3);
+  letter-spacing: 0.04em;
+  padding-left: 48px;
+}
+
+.sidebar-section {
+  padding: 20px 14px 8px;
+}
+.sidebar-section-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text3);
+  padding: 0 10px;
+  margin-bottom: 6px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  color: var(--text2);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: all 0.15s;
+  position: relative;
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  font-family: 'Cabinet Grotesk', sans-serif;
+}
+.nav-item:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+.nav-item.active {
+  background: var(--wa-dim);
+  color: var(--wa);
+  border: 1px solid rgba(37,211,102,0.15);
+}
+.nav-item.active .nav-icon { filter: drop-shadow(0 0 6px var(--wa-glow)); }
+.nav-icon { font-size: 17px; flex-shrink:0; }
+.nav-badge {
+  margin-left: auto;
+  background: var(--wa);
+  color: var(--ink);
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  min-width: 20px;
+  text-align: center;
+}
+.nav-badge.muted { background: var(--surface); color: var(--text2); }
+
+.sidebar-bottom {
+  margin-top: auto;
+  padding: 16px 14px;
+  border-top: 1px solid var(--border);
+}
+.connection-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--wa-dim);
+  border: 1px solid rgba(37,211,102,0.15);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.connection-status:hover { border-color: var(--wa); }
+.conn-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--wa);
+  box-shadow: 0 0 8px var(--wa);
+  animation: breathe 2.5s ease-in-out infinite;
+  flex-shrink:0;
+}
+@keyframes breathe {
+  0%,100% { opacity:1; box-shadow: 0 0 8px var(--wa); }
+  50% { opacity:0.5; box-shadow: 0 0 4px var(--wa); }
+}
+.conn-info { flex:1; min-width:0; }
+.conn-name { font-size: 0.78rem; font-weight: 600; color: var(--wa); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.conn-sub { font-size: 0.68rem; color: var(--text3); }
+
+/* ═══════════════════════════════
+   MAIN CONTENT
+═══════════════════════════════ */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.topbar {
+  height: 60px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 32px;
+  gap: 16px;
+  background: rgba(13,17,23,0.8);
+  backdrop-filter: blur(20px);
+  flex-shrink: 0;
+}
+.topbar-title {
+  font-family: 'Clash Display', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  flex:1;
+}
+.topbar-actions { display: flex; align-items: center; gap: 10px; }
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--ink3);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 14px;
+  width: 220px;
+  transition: all 0.2s;
+}
+.search-bar:focus-within { border-color: var(--wa); width: 260px; }
+.search-bar input {
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-size: 0.8rem;
+  width: 100%;
+  font-family: 'Cabinet Grotesk', sans-serif;
+}
+.search-bar input::placeholder { color: var(--text3); }
+
+.content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 32px;
+}
+.content::-webkit-scrollbar { width: 4px; }
+.content::-webkit-scrollbar-track { background: transparent; }
+.content::-webkit-scrollbar-thumb { background: var(--surface); border-radius: 4px; }
+
+/* ═══════════════════════════════
+   PANELS
+═══════════════════════════════ */
+.panel { display: none; animation: slideUp 0.3s cubic-bezier(.16,1,.3,1); }
+.panel.active { display: block; }
+@keyframes slideUp {
+  from { opacity:0; transform: translateY(12px); }
+  to { opacity:1; transform: translateY(0); }
+}
+
+/* ═══════════════════════════════
+   METRIC CARDS
+═══════════════════════════════ */
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.metric {
+  background: var(--ink2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s, transform 0.2s;
+  cursor: default;
+}
+.metric:hover { border-color: var(--border-hover); transform: translateY(-2px); }
+.metric::after {
+  content:'';
+  position: absolute;
+  bottom:0; left:0; right:0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--wa), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.metric:hover::after { opacity: 0.6; }
+.metric-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.metric-icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+}
+.metric-icon.green { background: var(--wa-dim); border: 1px solid rgba(37,211,102,0.15); }
+.metric-icon.blue { background: rgba(88,166,255,0.08); border: 1px solid rgba(88,166,255,0.15); }
+.metric-icon.warn { background: rgba(227,179,65,0.08); border: 1px solid rgba(227,179,65,0.15); }
+.metric-icon.purple { background: rgba(188,140,255,0.08); border: 1px solid rgba(188,140,255,0.15); }
+.metric-trend {
+  font-size: 0.72rem;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+.metric-trend.up { background: rgba(37,211,102,0.1); color: var(--wa); }
+.metric-trend.down { background: rgba(248,81,73,0.1); color: var(--danger); }
+.metric-value {
+  font-family: 'Clash Display', sans-serif;
+  font-size: 2.1rem;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.metric-label { font-size: 0.78rem; color: var(--text2); }
+
+/* ═══════════════════════════════
+   SECTION HEADERS
+═══════════════════════════════ */
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.section-head h2 {
+  font-family: 'Clash Display', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.section-head p { font-size: 0.78rem; color: var(--text2); margin-top: 2px; }
+
+/* ═══════════════════════════════
+   GLASS CARD
+═══════════════════════════════ */
+.card {
+  background: var(--ink2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.card-pad { padding: 24px; }
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.card-head h3 {
+  font-family: 'Clash Display', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+/* ═══════════════════════════════
+   BUTTONS
+═══════════════════════════════ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 18px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-size: 0.83rem;
+  font-weight: 600;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.btn-wa {
+  background: linear-gradient(135deg, var(--wa), #128c7e);
+  color: white;
+  box-shadow: 0 4px 16px rgba(37,211,102,0.25);
+}
+.btn-wa:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(37,211,102,0.4); }
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text2);
+}
+.btn-outline:hover { border-color: var(--wa); color: var(--wa); background: var(--wa-dim); }
+.btn-ghost {
+  background: transparent;
+  color: var(--text2);
+  padding: 7px 12px;
+}
+.btn-ghost:hover { color: var(--text); background: var(--surface); border-radius: 8px; }
+.btn-danger { background: rgba(248,81,73,0.1); border: 1px solid rgba(248,81,73,0.2); color: var(--danger); }
+.btn-danger:hover { background: rgba(248,81,73,0.2); }
+.btn-sm { padding: 6px 12px; font-size: 0.78rem; border-radius: 8px; }
+.btn-icon {
+  width: 32px; height: 32px;
+  padding: 0;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+
+/* ═══════════════════════════════
+   BADGE / PILL
+═══════════════════════════════ */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.pill-green { background: rgba(37,211,102,0.1); color: var(--wa); border: 1px solid rgba(37,211,102,0.2); }
+.pill-red { background: rgba(248,81,73,0.1); color: var(--danger); border: 1px solid rgba(248,81,73,0.2); }
+.pill-warn { background: rgba(227,179,65,0.1); color: var(--warn); border: 1px solid rgba(227,179,65,0.2); }
+.pill-blue { background: rgba(88,166,255,0.1); color: var(--accent); border: 1px solid rgba(88,166,255,0.2); }
+.pill-purple { background: rgba(188,140,255,0.1); color: var(--purple); border: 1px solid rgba(188,140,255,0.2); }
+.pill-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+/* ═══════════════════════════════
+   FORM
+═══════════════════════════════ */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group.span2 { grid-column: 1/-1; }
+.form-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text2);
+  letter-spacing: 0.02em;
+}
+.form-input, .form-select, .form-textarea {
+  background: var(--ink3);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  color: var(--text);
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  width: 100%;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color: var(--wa);
+  box-shadow: 0 0 0 3px rgba(37,211,102,0.08);
+}
+.form-input::placeholder, .form-textarea::placeholder { color: var(--text3); }
+.form-select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238b949e' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
+.form-select option { background: var(--ink2); }
+.form-textarea { resize: vertical; min-height: 88px; line-height: 1.5; }
+
+/* ═══════════════════════════════
+   TOGGLE
+═══════════════════════════════ */
+.toggle-wrap { display: flex; align-items: center; gap: 10px; }
+.toggle {
+  width: 42px; height: 22px;
+  background: var(--surface);
+  border-radius: 999px;
+  cursor: pointer;
+  position: relative;
+  border: none;
+  transition: background 0.25s;
+  flex-shrink: 0;
+}
+.toggle.on { background: var(--wa); box-shadow: 0 0 10px var(--wa-glow); }
+.toggle::after {
+  content:'';
+  position:absolute;
+  top:3px; left:3px;
+  width:16px; height:16px;
+  background: white;
+  border-radius: 50%;
+  transition: left 0.25s cubic-bezier(.175,.885,.32,1.275);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+}
+.toggle.on::after { left:23px; }
+.toggle-text { font-size: 0.8rem; color: var(--text2); }
+
+/* ═══════════════════════════════
+   SCHEDULE ITEMS
+═══════════════════════════════ */
+.sched-list { display: flex; flex-direction: column; }
+.sched-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.15s;
+}
+.sched-item:last-child { border-bottom: none; }
+.sched-item:hover { background: rgba(255,255,255,0.02); }
+.sched-time-block {
+  background: var(--wa-dim);
+  border: 1px solid rgba(37,211,102,0.15);
+  border-radius: 10px;
+  padding: 8px 12px;
+  text-align: center;
+  min-width: 60px;
+}
+.sched-time-val {
+  font-family: 'Clash Display', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--wa);
+  line-height: 1;
+}
+.sched-time-rep { font-size: 0.62rem; color: var(--text3); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.05em; }
+.sched-body { flex:1; min-width:0; }
+.sched-name { font-size: 0.875rem; font-weight: 600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sched-recipient { font-size: 0.75rem; color: var(--text3); margin-top: 2px; }
+.sched-actions { display: flex; gap: 6px; align-items: center; }
+
+/* ═══════════════════════════════
+   BOT RULE ITEMS
+═══════════════════════════════ */
+.rule-list { display: flex; flex-direction: column; }
+.rule-item {
+  display: flex;
+  gap: 14px;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.15s;
+  align-items: flex-start;
+}
+.rule-item:last-child { border-bottom: none; }
+.rule-item:hover { background: rgba(255,255,255,0.02); }
+.rule-emoji {
+  width: 40px; height: 40px;
+  background: var(--ink3);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.rule-body { flex:1; min-width:0; }
+.rule-keywords {
+  display: flex; flex-wrap:wrap; gap:5px; margin-bottom: 7px;
+}
+.kw-chip {
+  padding: 2px 9px;
+  background: rgba(88,166,255,0.08);
+  border: 1px solid rgba(88,166,255,0.15);
+  border-radius: 999px;
+  font-size: 0.68rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+.rule-reply { font-size: 0.83rem; color: var(--text2); line-height: 1.5; }
+.rule-meta { margin-top: 6px; display: flex; gap: 12px; font-size: 0.7rem; color: var(--text3); }
+
+/* ═══════════════════════════════
+   CONTACT CARDS
+═══════════════════════════════ */
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+.contact-card {
+  background: var(--ink3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  transition: all 0.15s;
+  position: relative;
+  overflow: hidden;
+}
+.contact-card:hover { border-color: var(--border-hover); transform: translateY(-2px); }
+.contact-card::before {
+  content:'';
+  position:absolute;
+  top:0; left:0; right:0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--wa), transparent);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.contact-card:hover::before { opacity: 1; }
+.contact-avatar {
+  width: 46px; height: 46px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 19px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  font-family: 'Clash Display', sans-serif;
+}
+.contact-name { font-size: 0.9rem; font-weight: 700; margin-bottom: 3px; }
+.contact-phone { font-size: 0.75rem; color: var(--text3); margin-bottom: 10px; font-family: monospace; }
+.contact-tags { display: flex; flex-wrap:wrap; gap: 5px; }
+.contact-actions { display: flex; gap: 6px; margin-top: 12px; }
+
+/* ═══════════════════════════════
+   NOTIFICATION TRIGGERS
+═══════════════════════════════ */
+.trigger-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.trigger-card {
+  background: var(--ink3);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+.trigger-card.active {
+  border-color: var(--wa);
+  background: var(--wa-dim);
+  box-shadow: 0 0 20px rgba(37,211,102,0.1);
+}
+.trigger-card:hover:not(.active) { border-color: var(--border-hover); }
+.trigger-icon { font-size: 28px; margin-bottom: 10px; display: block; }
+.trigger-name { font-size: 0.8rem; font-weight: 700; margin-bottom: 3px; }
+.trigger-desc { font-size: 0.68rem; color: var(--text3); }
+
+/* ═══════════════════════════════
+   ACTIVITY LOG
+═══════════════════════════════ */
+.log-stream { display: flex; flex-direction: column; gap: 3px; max-height: 440px; overflow-y: auto; padding: 8px; }
+.log-stream::-webkit-scrollbar { width: 3px; }
+.log-stream::-webkit-scrollbar-thumb { background: var(--surface); border-radius: 3px; }
+.log-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  border: 1px solid transparent;
+  transition: border-color 0.15s;
+}
+.log-entry:hover { border-color: var(--border); }
+.log-entry.ok { background: rgba(37,211,102,0.04); }
+.log-entry.warn { background: rgba(227,179,65,0.04); }
+.log-entry.err { background: rgba(248,81,73,0.04); }
+.log-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink:0; }
+.log-entry.ok .log-dot { background: var(--wa); box-shadow: 0 0 6px var(--wa); }
+.log-entry.warn .log-dot { background: var(--warn); }
+.log-entry.err .log-dot { background: var(--danger); }
+.log-time { font-family: monospace; font-size: 0.72rem; color: var(--text3); min-width: 44px; }
+.log-cat {
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.67rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+.log-cat.sched { background: rgba(37,211,102,0.1); color: var(--wa); }
+.log-cat.bot { background: rgba(188,140,255,0.1); color: var(--purple); }
+.log-cat.notif { background: rgba(227,179,65,0.1); color: var(--warn); }
+.log-cat.contact { background: rgba(88,166,255,0.1); color: var(--accent); }
+.log-msg { flex:1; color: var(--text2); }
+
+/* ═══════════════════════════════
+   TWO-COL LAYOUT
+═══════════════════════════════ */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+
+/* ═══════════════════════════════
+   SETUP STEPS
+═══════════════════════════════ */
+.steps { display: flex; flex-direction: column; gap: 0; }
+.step {
+  display: flex;
+  gap: 18px;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+.step:last-child { border-bottom: none; }
+.step-num {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Clash Display', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  color: var(--text3);
+  background: var(--ink3);
+  position: relative;
+  z-index: 1;
+}
+.step-num.done {
+  background: var(--wa);
+  border-color: var(--wa);
+  color: var(--ink);
+  box-shadow: 0 0 12px var(--wa-glow);
+}
+.step-content { flex:1; padding-top: 5px; }
+.step-title { font-weight: 700; font-size: 0.9rem; margin-bottom: 5px; }
+.step-desc { font-size: 0.82rem; color: var(--text2); line-height: 1.55; }
+.code-block {
+  background: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-top: 10px;
+  font-family: 'Fira Code', 'Courier New', monospace;
+  font-size: 0.78rem;
+  color: var(--wa);
+  position: relative;
+  overflow-x: auto;
+  line-height: 1.6;
+}
+.code-copy {
+  position: absolute;
+  top: 10px; right: 10px;
+  padding: 3px 10px;
+  background: var(--ink2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text2);
+  font-size: 0.68rem;
+  cursor: pointer;
+  font-family: 'Cabinet Grotesk', sans-serif;
+  transition: all 0.15s;
+}
+.code-copy:hover { color: var(--wa); border-color: var(--wa); }
+
+/* ═══════════════════════════════
+   TOAST
+═══════════════════════════════ */
+.toast-container {
+  position: fixed;
+  bottom: 24px; right: 24px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+.toast {
+  background: var(--ink2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px 18px;
+  font-size: 0.83rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transform: translateX(120%);
+  opacity: 0;
+  transition: all 0.35s cubic-bezier(.175,.885,.32,1.275);
+  pointer-events: auto;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.6);
+  max-width: 320px;
+  min-width: 220px;
+}
+.toast.show { transform: translateX(0); opacity: 1; }
+.toast.success { border-color: rgba(37,211,102,0.3); }
+.toast.error { border-color: rgba(248,81,73,0.3); }
+.toast.info { border-color: rgba(88,166,255,0.3); }
+
+/* ═══════════════════════════════
+   MODAL
+═══════════════════════════════ */
+.modal-overlay {
+  position: fixed;
+  inset:0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(8px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity:0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+.modal-overlay.open { opacity:1; pointer-events:auto; }
+.modal {
+  background: var(--ink2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  width: min(540px, 95vw);
+  max-height: 85vh;
+  overflow-y: auto;
+  transform: scale(0.95) translateY(20px);
+  transition: transform 0.3s cubic-bezier(.175,.885,.32,1.275);
+}
+.modal-overlay.open .modal { transform: scale(1) translateY(0); }
+.modal-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.modal-head h2 { font-family: 'Clash Display', sans-serif; font-size: 1.05rem; font-weight: 600; }
+.modal-body { padding: 24px; }
+.modal-foot { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+
+/* ═══════════════════════════════
+   AVATAR COLORS
+═══════════════════════════════ */
+.av-green { background: var(--wa-dim); color: var(--wa); border: 1px solid rgba(37,211,102,0.2); }
+.av-blue { background: rgba(88,166,255,0.1); color: var(--accent); border: 1px solid rgba(88,166,255,0.2); }
+.av-purple { background: rgba(188,140,255,0.1); color: var(--purple); border: 1px solid rgba(188,140,255,0.2); }
+.av-warn { background: rgba(227,179,65,0.1); color: var(--warn); border: 1px solid rgba(227,179,65,0.2); }
+.av-red { background: rgba(248,81,73,0.1); color: var(--danger); border: 1px solid rgba(248,81,73,0.2); }
+
+/* ═══════════════════════════════
+   MISC
+═══════════════════════════════ */
+.divider { height: 1px; background: var(--border); margin: 20px 0; }
+.empty-state {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--text3);
+}
+.empty-state .empty-icon { font-size: 40px; margin-bottom: 12px; opacity: 0.5; }
+.empty-state p { font-size: 0.85rem; }
+
+.tab-filter {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--ink3);
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+.tab-filter-btn {
+  padding: 6px 14px;
+  border-radius: 7px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: var(--text2);
+  font-family: 'Cabinet Grotesk', sans-serif;
+  transition: all 0.15s;
+}
+.tab-filter-btn.active { background: var(--surface); color: var(--text); }
+
+/* page heading area */
+.page-hero { margin-bottom: 28px; }
+.page-hero h1 { font-family: 'Clash Display', sans-serif; font-size: 1.5rem; font-weight: 700; margin-bottom: 4px; }
+.page-hero p { font-size: 0.85rem; color: var(--text2); }
+
+/* ═══════════════════════════════
+   QR CONNECTION SCREEN
+═══════════════════════════════ */
+.connect-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--ink);
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  transition: opacity 0.5s, transform 0.5s;
+}
+.connect-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(1.03);
+}
+.connect-bg-glow {
+  position: absolute;
+  width: 700px; height: 700px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(37,211,102,0.07) 0%, transparent 65%);
+  pointer-events: none;
+}
+.connect-card {
+  background: var(--ink2);
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  width: min(880px, 95vw);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  box-shadow: 0 40px 120px rgba(0,0,0,0.7);
+  position: relative;
+  z-index: 1;
+}
+.connect-left {
+  padding: 52px 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-right: 1px solid var(--border);
+}
+.connect-brand {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 40px;
+}
+.connect-brand-icon {
+  width: 44px; height: 44px;
+  background: linear-gradient(135deg, var(--wa), #128c7e);
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  box-shadow: 0 0 24px var(--wa-glow);
+}
+.connect-brand-name {
+  font-family: 'Clash Display', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+.connect-headline {
+  font-family: 'Clash Display', sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.15;
+  margin-bottom: 16px;
+  letter-spacing: -0.02em;
+}
+.connect-headline span { color: var(--wa); }
+.connect-desc {
+  font-size: 0.9rem;
+  color: var(--text2);
+  line-height: 1.6;
+  margin-bottom: 32px;
+}
+.connect-steps-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.csm-item {
+  display: flex; align-items: flex-start; gap: 12px;
+}
+.csm-num {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: var(--wa-dim);
+  border: 1px solid rgba(37,211,102,0.2);
+  color: var(--wa);
+  font-size: 0.7rem;
+  font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  font-family: 'Clash Display', sans-serif;
+}
+.csm-text { font-size: 0.83rem; color: var(--text2); line-height: 1.4; padding-top: 3px; }
+.csm-text strong { color: var(--text); }
+
+.connect-right {
+  padding: 52px 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--ink3);
+  position: relative;
+}
+
+/* QR states */
+.qr-state { width: 100%; display: flex; flex-direction: column; align-items: center; }
+.qr-state.hidden { display: none; }
+
+/* waiting state */
+.qr-waiting-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 20px;
+}
+.qr-frame {
+  width: 220px; height: 220px;
+  background: white;
+  border-radius: 20px;
+  padding: 14px;
+  position: relative;
+  box-shadow: 0 0 0 1px var(--border), 0 20px 60px rgba(0,0,0,0.4);
+  margin-bottom: 20px;
+}
+.qr-frame canvas { width: 100%; height: 100%; }
+.qr-scan-line {
+  position: absolute;
+  left: 14px; right: 14px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--wa), transparent);
+  border-radius: 999px;
+  animation: scanLine 2.5s ease-in-out infinite;
+  box-shadow: 0 0 8px var(--wa);
+}
+@keyframes scanLine {
+  0% { top: 14px; opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { top: calc(100% - 16px); opacity: 0; }
+}
+.qr-timer {
+  font-size: 0.78rem;
+  color: var(--text3);
+  margin-bottom: 6px;
+}
+.qr-timer span { color: var(--warn); font-weight: 700; }
+.qr-refresh {
+  font-size: 0.78rem;
+  color: var(--text3);
+  cursor: pointer;
+  text-decoration: underline;
+  background: none; border: none;
+  font-family: 'Cabinet Grotesk', sans-serif;
+  transition: color 0.15s;
+}
+.qr-refresh:hover { color: var(--wa); }
+
+/* scanning state */
+.qr-scanning-wrap {
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+}
+.qr-scanning-icon {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: var(--wa-dim);
+  border: 2px solid rgba(37,211,102,0.3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px;
+  animation: pulseRing 1.5s ease-in-out infinite;
+}
+@keyframes pulseRing {
+  0%,100% { box-shadow: 0 0 0 0 var(--wa-glow); }
+  50% { box-shadow: 0 0 0 16px rgba(37,211,102,0); }
+}
+
+/* connected state */
+.qr-connected-wrap {
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+}
+.connected-check {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--wa), #128c7e);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px;
+  box-shadow: 0 0 32px var(--wa-glow);
+  animation: popIn 0.5s cubic-bezier(.175,.885,.32,1.275);
+}
+@keyframes popIn {
+  from { transform: scale(0); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.connected-name {
+  font-family: 'Clash Display', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--wa);
+}
+.connected-phone {
+  font-size: 0.83rem;
+  color: var(--text2);
+  font-family: monospace;
+}
+.connected-enter-btn {
+  margin-top: 8px;
+  padding: 12px 32px;
+  background: linear-gradient(135deg, var(--wa), #128c7e);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 8px 24px rgba(37,211,102,0.3);
+}
+.connected-enter-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(37,211,102,0.4); }
+
+/* phone mockup inside connected */
+.phone-mockup-mini {
+  width: 120px; height: 200px;
+  background: var(--ink);
+  border: 2px solid rgba(37,211,102,0.3);
+  border-radius: 20px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+}
+.phone-notch {
+  width: 40px; height: 6px;
+  background: rgba(37,211,102,0.3);
+  border-radius: 999px;
+  margin: 10px auto 8px;
+}
+.phone-chat-bubble {
+  background: rgba(37,211,102,0.15);
+  border-radius: 0 10px 10px 10px;
+  padding: 6px 8px;
+  margin: 4px 8px;
+  font-size: 0.55rem;
+  color: var(--wa);
+  border: 1px solid rgba(37,211,102,0.2);
+  animation: fadeInBubble 0.4s ease forwards;
+  opacity: 0;
+}
+@keyframes fadeInBubble {
+  to { opacity: 1; }
+}
+
+/* conn pill in sidebar — override */
+.sidebar-conn-btn {
+  all: unset;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  cursor: pointer;
+  width: 100%;
+  transition: all 0.2s;
+  border: 1px solid transparent;
+}
+.sidebar-conn-btn:hover { border-color: var(--border-hover); background: var(--wa-dim); }
+.sidebar-conn-btn.connected { background: var(--wa-dim); border-color: rgba(37,211,102,0.2); }
+.sidebar-conn-btn.disconnected { background: rgba(248,81,73,0.06); border-color: rgba(248,81,73,0.15); }
+
+/* topbar conn chip */
+.topbar-conn-chip {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  border: 1px solid transparent;
+}
+.topbar-conn-chip.connected { background: var(--wa-dim); color: var(--wa); border-color: rgba(37,211,102,0.2); }
+.topbar-conn-chip.disconnected { background: rgba(248,81,73,0.06); color: var(--danger); border-color: rgba(248,81,73,0.15); }
+.topbar-conn-chip:hover { opacity: 0.8; }
+
+/* connection panel inside dashboard */
+.conn-banner {
+  display: flex; align-items: center; gap: 16px;
+  padding: 18px 22px;
+  border-radius: var(--radius);
+  margin-bottom: 24px;
+  border: 1px solid;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.conn-banner.warn { background: rgba(248,81,73,0.06); border-color: rgba(248,81,73,0.2); }
+.conn-banner.ok { background: var(--wa-dim); border-color: rgba(37,211,102,0.2); }
+.conn-banner:hover { opacity: 0.85; }
+
+/* auto-save badge */
+.autosave-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.68rem;
+  color: var(--text3);
+}
+.autosave-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--wa); animation: breathe 2s infinite; }
+
+/* quick actions strip */
+.quick-actions {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+.qa-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  background: var(--ink2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.15s;
+  flex: 1;
+  min-width: 150px;
+}
+.qa-card:hover { border-color: var(--border-hover); background: rgba(37,211,102,0.04); }
+.qa-icon { font-size: 20px; }
+.qa-text { font-size: 0.8rem; font-weight: 600; }
+.qa-sub { font-size: 0.7rem; color: var(--text3); }
+
+/* inline chart bars */
+.mini-bar-wrap { display: flex; align-items: flex-end; gap: 3px; height: 36px; }
+.mini-bar {
+  flex: 1;
+  background: var(--wa-dim);
+  border-radius: 3px 3px 0 0;
+  border: 1px solid rgba(37,211,102,0.15);
+  transition: height 0.3s;
+}
+.mini-bar.peak { background: rgba(37,211,102,0.3); border-color: rgba(37,211,102,0.4); }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ CONNECT OVERLAY ══════════════ -->
+<div class="connect-overlay" id="connect-overlay">
+  <div class="connect-bg-glow"></div>
+  <div class="connect-card">
+
+    <!-- LEFT -->
+    <div class="connect-left">
+      <div class="connect-brand">
+        <div class="connect-brand-icon">💬</div>
+        <div class="connect-brand-name">WAHA</div>
+      </div>
+      <div class="connect-headline">Connect your<br><span>WhatsApp</span><br>account</div>
+      <div class="connect-desc">Scan the QR code with your phone to link your WhatsApp account. Automations go live instantly.</div>
+      <div class="connect-steps-mini">
+        <div class="csm-item">
+          <div class="csm-num">1</div>
+          <div class="csm-text">Run <code style="background:var(--ink);color:var(--wa);padding:1px 6px;border-radius:4px;font-size:0.78rem">node bot.js</code> in your terminal</div>
+        </div>
+        <div class="csm-item">
+          <div class="csm-num">2</div>
+          <div class="csm-text">Open <strong>WhatsApp → Settings → Linked Devices</strong></div>
+        </div>
+        <div class="csm-item">
+          <div class="csm-num">3</div>
+          <div class="csm-text">Tap <strong>Link a Device</strong> and scan the QR code</div>
+        </div>
+        <div class="csm-item">
+          <div class="csm-num">4</div>
+          <div class="csm-text">Your automations start <strong>immediately</strong> ⚡</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: QR states -->
+    <div class="connect-right">
+
+      <!-- Server not running warning (shown when bot.js is offline) -->
+      <div id="server-warn" style="display:none;position:absolute;top:16px;left:16px;right:16px;background:rgba(248,81,73,0.08);border:1px solid rgba(248,81,73,0.25);border-radius:10px;padding:10px 14px;font-size:0.75rem;color:var(--danger);gap:8px;align-items:center;">
+        <span>⚠️</span>
+        <span><strong>bot.js is not running.</strong> Open your terminal and run <code style="background:var(--ink);padding:1px 5px;border-radius:3px">node bot.js</code> first.</span>
+      </div>
+
+      <!-- State: Loading (bot.js started, waiting for QR) -->
+      <div class="qr-state hidden" id="state-loading">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:16px;">
+          <div style="width:60px;height:60px;border-radius:50%;border:3px solid var(--border);border-top-color:var(--wa);animation:spin 1s linear infinite;"></div>
+          <div style="font-size:0.85rem;color:var(--text2);text-align:center;">Starting WhatsApp client…<br><span style="font-size:0.75rem;color:var(--text3)">This takes 10–20 seconds on first run</span></div>
+        </div>
+      </div>
+
+      <!-- State: QR Ready (real image from bot.js) -->
+      <div class="qr-state hidden" id="state-waiting">
+        <div class="qr-waiting-label">Scan to connect</div>
+        <div class="qr-frame">
+          <img id="qr-real-img" src="" alt="QR Code" style="width:192px;height:192px;display:block;border-radius:8px;">
+          <div class="qr-scan-line"></div>
+        </div>
+        <div class="qr-timer">Refreshes in <span id="qr-countdown">120</span>s</div>
+        <div style="font-size:0.72rem;color:var(--text3);margin-top:4px;">QR auto-refreshes · Keep this page open</div>
+      </div>
+
+      <!-- State: Scanning -->
+      <div class="qr-state hidden" id="state-scanning">
+        <div class="qr-scanning-wrap">
+          <div class="qr-scanning-icon">📱</div>
+          <div style="font-family:'Clash Display',sans-serif;font-size:1.1rem;font-weight:700;">QR Code Scanned!</div>
+          <div style="font-size:0.83rem;color:var(--text2);text-align:center;">Confirming on your phone…<br>Keep WhatsApp open.</div>
+          <div style="display:flex;gap:6px;margin-top:8px;">
+            <div style="width:8px;height:8px;border-radius:50%;background:var(--wa);animation:bounce 1s infinite 0s"></div>
+            <div style="width:8px;height:8px;border-radius:50%;background:var(--wa);animation:bounce 1s infinite 0.15s"></div>
+            <div style="width:8px;height:8px;border-radius:50%;background:var(--wa);animation:bounce 1s infinite 0.3s"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- State: Connected -->
+      <div class="qr-state hidden" id="state-connected">
+        <div class="qr-connected-wrap">
+          <div class="connected-check">✓</div>
+          <div class="connected-name" id="conn-display-name">Connected!</div>
+          <div class="connected-phone" id="conn-display-phone"></div>
+          <div style="font-size:0.78rem;color:var(--text2);text-align:center;margin-top:4px;">Your account is linked.<br>All automations are now live.</div>
+          <div class="phone-mockup-mini" style="margin-top:12px;">
+            <div class="phone-notch"></div>
+            <div class="phone-chat-bubble" style="animation-delay:0.2s">👋 Bot is live!</div>
+            <div class="phone-chat-bubble" style="animation-delay:0.5s;margin-left:auto;background:rgba(88,166,255,0.1);color:var(--accent);border-color:rgba(88,166,255,0.2)">Hello!</div>
+            <div class="phone-chat-bubble" style="animation-delay:0.8s">How can I help? 😊</div>
+          </div>
+          <button class="connected-enter-btn" onclick="enterDashboard()">Enter Dashboard →</button>
+        </div>
+      </div>
+
+      <!-- State: No server -->
+      <div class="qr-state" id="state-no-server">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:0 10px;">
+          <div style="font-size:48px;">🖥️</div>
+          <div style="font-family:'Clash Display',sans-serif;font-size:1rem;font-weight:700;">Start bot.js first</div>
+          <div style="font-size:0.8rem;color:var(--text2);line-height:1.6;">
+            Open your terminal, navigate to your<br>WAHA folder and run:
+          </div>
+          <div style="background:var(--ink);border:1px solid var(--border);border-radius:10px;padding:12px 20px;font-family:monospace;font-size:0.85rem;color:var(--wa);width:100%;text-align:center;">
+            node bot.js
+          </div>
+          <div style="font-size:0.75rem;color:var(--text3);">The QR code will appear here automatically once running.</div>
+          <button class="btn btn-wa" onclick="startPolling();showToast('🔄 Retrying connection…','info')">↺ Retry Connection</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<style>
+@keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+
+<!-- ══════════════ SIDEBAR ══════════════ -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-logo">
+      <div class="brand-icon">💬</div>
+      <div class="brand-name">WAHA</div>
+    </div>
+    <div class="brand-tagline">WhatsApp Automation Hub</div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Overview</div>
+    <button class="nav-item active" onclick="nav('dashboard',this)">
+      <span class="nav-icon">⚡</span> Dashboard
+    </button>
+    <button class="nav-item" onclick="nav('contacts',this)">
+      <span class="nav-icon">👥</span> Contacts
+      <span class="nav-badge" id="nb-contacts">14</span>
+    </button>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Automations</div>
+    <button class="nav-item" onclick="nav('schedule',this)">
+      <span class="nav-icon">📅</span> Scheduling
+      <span class="nav-badge">6</span>
+    </button>
+    <button class="nav-item" onclick="nav('bot',this)">
+      <span class="nav-icon">🤖</span> Support Bot
+      <span class="nav-badge">5</span>
+    </button>
+    <button class="nav-item" onclick="nav('notifications',this)">
+      <span class="nav-icon">🔔</span> Notifications
+      <span class="nav-badge">4</span>
+    </button>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">System</div>
+    <button class="nav-item" onclick="nav('logs',this)">
+      <span class="nav-icon">📋</span> Activity Log
+      <span class="nav-badge muted">12</span>
+    </button>
+    <button class="nav-item" onclick="nav('setup',this)">
+      <span class="nav-icon">⚙️</span> Setup Guide
+    </button>
+    <button class="nav-item" id="nav-connect-btn" onclick="showConnectOverlay()" style="border:1px solid rgba(37,211,102,0.15);background:var(--wa-dim);color:var(--wa);">
+      <span class="nav-icon">📱</span> Connect WhatsApp
+    </button>
+  </div>
+
+  <div class="sidebar-bottom">
+    <button class="sidebar-conn-btn connected" id="sidebar-conn-btn" onclick="handleConnClick()">
+      <div class="conn-dot" id="sidebar-conn-dot"></div>
+      <div class="conn-info">
+        <div class="conn-name" id="sidebar-conn-name">+234 901 234 5678</div>
+        <div class="conn-sub" id="sidebar-conn-sub">Connected · WhatsApp Web</div>
+      </div>
+      <span style="color:var(--text3);font-size:12px;" id="sidebar-conn-arrow">↗</span>
+    </button>
+  </div>
+</aside>
+
+<!-- ══════════════ MAIN ══════════════ -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">Dashboard</div>
+    <div class="topbar-actions">
+      <div class="autosave-badge">
+        <div class="autosave-dot"></div>
+        Auto-saved
+      </div>
+      <div class="topbar-conn-chip connected" id="topbar-conn-chip" onclick="handleConnClick()">
+        <div class="conn-dot" style="width:6px;height:6px;"></div>
+        <span id="topbar-conn-label">WhatsApp Connected</span>
+      </div>
+      <div class="search-bar">
+        <span style="color:var(--text3);font-size:14px;">🔍</span>
+        <input type="text" placeholder="Search anything...">
+      </div>
+      <button class="btn btn-wa btn-sm" onclick="showToast('✅ All changes saved!','success')">
+        ↑ Publish
+      </button>
+    </div>
+  </div>
+
+  <div class="content" id="content">
+
+    <!-- ── DASHBOARD ── -->
+    <div class="panel active" id="panel-dashboard">
+      <div class="page-hero">
+        <h1>Good morning 👋</h1>
+        <p>Your automation hub is running smoothly. Here's today's overview.</p>
+      </div>
+
+      <!-- Connection Banner (dynamic) -->
+      <div class="conn-banner ok" id="dash-conn-banner" onclick="handleConnClick()">
+        <div style="font-size:22px;" id="dash-conn-icon">✅</div>
+        <div style="flex:1;">
+          <div style="font-size:0.85rem;font-weight:700;color:var(--wa);" id="dash-conn-title">WhatsApp Connected</div>
+          <div style="font-size:0.75rem;color:var(--text2);" id="dash-conn-desc">Account +234 901 234 5678 is linked. All automations are live.</div>
+        </div>
+        <span style="font-size:0.78rem;color:var(--text2);" id="dash-conn-action">Manage →</span>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="metric-top">
+            <div class="metric-icon green">💬</div>
+            <span class="metric-trend up">↑ 18%</span>
+          </div>
+          <div class="metric-value">48</div>
+          <div class="metric-label">Messages Sent Today</div>
+        </div>
+        <div class="metric">
+          <div class="metric-top">
+            <div class="metric-icon purple">🤖</div>
+            <span class="metric-trend up">↑ 94% resolved</span>
+          </div>
+          <div class="metric-value">127</div>
+          <div class="metric-label">Bot Responses</div>
+        </div>
+        <div class="metric">
+          <div class="metric-top">
+            <div class="metric-icon blue">📅</div>
+            <span class="metric-trend up">Next in 2h</span>
+          </div>
+          <div class="metric-value">6</div>
+          <div class="metric-label">Active Schedules</div>
+        </div>
+        <div class="metric">
+          <div class="metric-top">
+            <div class="metric-icon warn">👥</div>
+            <span class="metric-trend up">+3 today</span>
+          </div>
+          <div class="metric-value">14</div>
+          <div class="metric-label">Saved Contacts</div>
+        </div>
+      </div>
+
+      <!-- quick actions -->
+      <div class="quick-actions">
+        <div class="qa-card" onclick="nav('schedule', document.querySelectorAll('.nav-item')[2]); openModal('modal-add-schedule')">
+          <div class="qa-icon">📅</div>
+          <div><div class="qa-text">New Schedule</div><div class="qa-sub">Send at a specific time</div></div>
+        </div>
+        <div class="qa-card" onclick="nav('contacts', document.querySelectorAll('.nav-item')[1]); openModal('modal-add-contact')">
+          <div class="qa-icon">➕</div>
+          <div><div class="qa-text">Add Contact</div><div class="qa-sub">Auto-save from chat</div></div>
+        </div>
+        <div class="qa-card" onclick="nav('bot', document.querySelectorAll('.nav-item')[3])">
+          <div class="qa-icon">🤖</div>
+          <div><div class="qa-text">Bot Rules</div><div class="qa-sub">Manage auto-replies</div></div>
+        </div>
+        <div class="qa-card" onclick="nav('notifications', document.querySelectorAll('.nav-item')[4])">
+          <div class="qa-icon">🔔</div>
+          <div><div class="qa-text">Set Alert</div><div class="qa-sub">Trigger notifications</div></div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head">
+            <h3>Upcoming Schedules</h3>
+            <button class="btn btn-ghost btn-sm" onclick="nav('schedule', document.querySelectorAll('.nav-item')[2])">View all →</button>
+          </div>
+          <div class="sched-list" id="dash-sched-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>Recent Activity</h3>
+            <button class="btn btn-ghost btn-sm" onclick="nav('logs', document.querySelectorAll('.nav-item')[5])">View all →</button>
+          </div>
+          <div class="log-stream" id="dash-log" style="max-height:260px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CONTACTS ── -->
+    <div class="panel" id="panel-contacts">
+      <div class="page-hero">
+        <h1>Contacts <span style="color:var(--text3);font-weight:400;font-size:1rem" id="contact-count-h"></span></h1>
+        <p>Auto-saved from WhatsApp chats. Manage, tag, and send to any contact.</p>
+      </div>
+
+      <div class="section-head">
+        <div class="tab-filter">
+          <button class="tab-filter-btn active" onclick="filterContacts('all',this)">All</button>
+          <button class="tab-filter-btn" onclick="filterContacts('customer',this)">Customers</button>
+          <button class="tab-filter-btn" onclick="filterContacts('vip',this)">VIP</button>
+          <button class="tab-filter-btn" onclick="filterContacts('lead',this)">Leads</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-outline btn-sm" onclick="showToast('📥 Importing contacts...','info')">⬆ Import CSV</button>
+          <button class="btn btn-wa btn-sm" onclick="openModal('modal-add-contact')">＋ Add Contact</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px; padding:14px 20px; display:flex; align-items:center; gap:12px; border-color:rgba(37,211,102,0.2); background:var(--wa-dim);">
+        <div style="font-size:20px;">⚡</div>
+        <div style="flex:1;">
+          <div style="font-size:0.83rem; font-weight:700; color:var(--wa);">Auto-Save Contacts is ON</div>
+          <div style="font-size:0.75rem; color:var(--text2);">Every person who messages you gets auto-saved with their phone number, message history, and tags.</div>
+        </div>
+        <button class="toggle on" id="autosave-toggle" onclick="toggleEl(this,'autosave-toggle-txt')"></button>
+        <span class="toggle-text" id="autosave-toggle-txt" style="font-size:0.75rem; color:var(--wa); font-weight:600;">Active</span>
+      </div>
+
+      <div class="contact-grid" id="contact-grid"></div>
+    </div>
+
+    <!-- ── SCHEDULING ── -->
+    <div class="panel" id="panel-schedule">
+      <div class="page-hero">
+        <h1>Message Scheduling</h1>
+        <p>Schedule one-time or recurring messages to any contact or group.</p>
+      </div>
+      <div class="section-head">
+        <div class="tab-filter">
+          <button class="tab-filter-btn active" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('active'));this.classList.add('active')">All</button>
+          <button class="tab-filter-btn" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('active'));this.classList.add('active')">Active</button>
+          <button class="tab-filter-btn" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('active'));this.classList.add('active')">Paused</button>
+        </div>
+        <button class="btn btn-wa btn-sm" onclick="openModal('modal-add-schedule')">＋ New Schedule</button>
+      </div>
+      <div class="card">
+        <div class="sched-list" id="sched-main-list"></div>
+      </div>
+    </div>
+
+    <!-- ── BOT ── -->
+    <div class="panel" id="panel-bot">
+      <div class="page-hero">
+        <h1>Support Bot</h1>
+        <p>Auto-reply to customer messages 24/7 using keywords and AI.</p>
+      </div>
+
+      <div class="card" style="margin-bottom:20px; padding:20px 24px;">
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:20px; align-items:center;">
+          <div>
+            <div class="form-label" style="margin-bottom:8px;">Bot Name</div>
+            <input class="form-input" value="WAHA Support Bot" style="font-weight:700;">
+          </div>
+          <div>
+            <div class="form-label" style="margin-bottom:8px;">Response Speed</div>
+            <select class="form-select">
+              <option>Instant reply</option>
+              <option selected>1–2s delay (natural)</option>
+              <option>3–5s delay</option>
+            </select>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="toggle-wrap">
+              <button class="toggle on" onclick="toggleEl(this,'ai-lbl')"></button>
+              <span id="ai-lbl" class="toggle-text" style="color:var(--wa);font-weight:600;">AI replies: ON</span>
+            </div>
+            <div class="toggle-wrap">
+              <button class="toggle on" onclick="toggleEl(this,'fallback-lbl')"></button>
+              <span id="fallback-lbl" class="toggle-text">Fallback reply: ON</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head">
+            <h3>Auto-Reply Rules</h3>
+            <button class="btn btn-wa btn-sm" onclick="openModal('modal-add-rule')">＋ Add Rule</button>
+          </div>
+          <div class="rule-list" id="rule-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Bot Personality</h3></div>
+          <div class="card-pad">
+            <div class="form-group" style="margin-bottom:16px;">
+              <div class="form-label">System Prompt (What the bot knows about you)</div>
+              <textarea class="form-textarea" rows="5">You are a friendly and professional customer support assistant for a Nigerian business. Be concise, helpful, and always end with an offer to help further. Respond in the same language as the customer. If unsure, say: "Let me connect you with a human agent."</textarea>
+            </div>
+            <div class="form-group" style="margin-bottom:16px;">
+              <div class="form-label">Welcome Message (sent on first contact)</div>
+              <textarea class="form-textarea" rows="3">👋 Hi there! Welcome to our support chat. I'm here to help. How can I assist you today?</textarea>
+            </div>
+            <div class="form-group">
+              <div class="form-label">Away Message (outside business hours)</div>
+              <textarea class="form-textarea" rows="3">😴 We're currently offline. Our team is available Mon–Fri, 9 AM–6 PM WAT. We'll respond as soon as possible!</textarea>
+            </div>
+            <button class="btn btn-wa" style="margin-top:16px;" onclick="showToast('✅ Bot personality saved!','success')">Save Personality</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── NOTIFICATIONS ── -->
+    <div class="panel" id="panel-notifications">
+      <div class="page-hero">
+        <h1>Notification Triggers</h1>
+        <p>Connect your tools and fire WhatsApp alerts automatically.</p>
+      </div>
+
+      <div class="section-head">
+        <h2>Choose Trigger Sources</h2>
+      </div>
+      <div class="trigger-grid" id="trigger-grid"></div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head">
+            <h3>Active Notifications</h3>
+            <button class="btn btn-wa btn-sm" onclick="openModal('modal-add-notif')">＋ New</button>
+          </div>
+          <div class="sched-list" id="notif-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Create Template</h3></div>
+          <div class="card-pad">
+            <div class="form-grid">
+              <div class="form-group span2">
+                <div class="form-label">Template Name</div>
+                <input class="form-input" placeholder="e.g. New Order Alert">
+              </div>
+              <div class="form-group span2">
+                <div class="form-label">Trigger Condition</div>
+                <input class="form-input" placeholder='e.g. When Google Sheet row is added'>
+              </div>
+              <div class="form-group span2">
+                <div class="form-label">Message (use {{variable}} for dynamic data)</div>
+                <textarea class="form-textarea">🛒 New order received!
+Customer: {{name}}
+Amount: ₦{{amount}}
+Order ID: #{{order_id}}
+Time: {{timestamp}}</textarea>
+              </div>
+              <div class="form-group">
+                <div class="form-label">Send To</div>
+                <input class="form-input" placeholder="+234 9XX XXX XXXX">
+              </div>
+              <div class="form-group">
+                <div class="form-label">Priority</div>
+                <select class="form-select">
+                  <option>🟢 Normal</option>
+                  <option>🔴 High — send immediately</option>
+                  <option>🟡 Low — batch hourly</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-wa" style="margin-top:16px;" onclick="showToast('✅ Template saved!','success')">Save Template</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── LOGS ── -->
+    <div class="panel" id="panel-logs">
+      <div class="page-hero">
+        <h1>Activity Log</h1>
+        <p>Real-time feed of every action your automation performs.</p>
+      </div>
+      <div class="section-head">
+        <div class="tab-filter">
+          <button class="tab-filter-btn active" onclick="filterLogs('all',this)">All</button>
+          <button class="tab-filter-btn" onclick="filterLogs('sched',this)">Scheduled</button>
+          <button class="tab-filter-btn" onclick="filterLogs('bot',this)">Bot</button>
+          <button class="tab-filter-btn" onclick="filterLogs('notif',this)">Notifications</button>
+          <button class="tab-filter-btn" onclick="filterLogs('contact',this)">Contacts</button>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="showToast('🗑 Log cleared','info')">Clear log</button>
+      </div>
+      <div class="card">
+        <div class="log-stream" id="main-log" style="max-height:none;padding:16px;"></div>
+      </div>
+    </div>
+
+    <!-- ── SETUP ── -->
+    <div class="panel" id="panel-setup">
+      <div class="page-hero">
+        <h1>Setup Guide</h1>
+        <p>Get your WhatsApp automation running in under 5 minutes.</p>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head"><h3>🚀 Installation Steps</h3><span class="pill pill-warn">~5 minutes</span></div>
+          <div class="steps">
+            <div class="step">
+              <div class="step-num done">✓</div>
+              <div class="step-content">
+                <div class="step-title">Install Node.js</div>
+                <div class="step-desc">Download from <strong style="color:var(--wa)">nodejs.org</strong> — choose the LTS version. This is the engine that runs your bot.</div>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num done">✓</div>
+              <div class="step-content">
+                <div class="step-title">Create a project folder</div>
+                <div class="step-desc">Make a new folder on your computer called <code style="color:var(--wa);background:var(--ink);padding:1px 6px;border-radius:4px">waha-bot</code>, then open your Terminal inside it.</div>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">3</div>
+              <div class="step-content">
+                <div class="step-title">Install dependencies</div>
+                <div class="step-desc">Run this command in your terminal:</div>
+                <div class="code-block">npm install whatsapp-web.js qrcode-terminal node-cron<button class="code-copy" onclick="copyTxt(this,'npm install whatsapp-web.js qrcode-terminal node-cron')">Copy</button></div>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">4</div>
+              <div class="step-content">
+                <div class="step-title">Download & place your bot file</div>
+                <div class="step-desc">Download your generated <code style="color:var(--wa);background:var(--ink);padding:1px 6px;border-radius:4px">bot.js</code> and put it inside the folder.</div>
+                <button class="btn btn-wa btn-sm" style="margin-top:10px;" onclick="showToast('📄 bot.js downloaded!','success')">⬇ Download bot.js</button>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">5</div>
+              <div class="step-content">
+                <div class="step-title">Run your bot & scan QR</div>
+                <div class="code-block">node bot.js<button class="code-copy" onclick="copyTxt(this,'node bot.js')">Copy</button></div>
+                <div class="step-desc" style="margin-top:10px;">A QR code appears → Open WhatsApp → Linked Devices → Link a Device → Scan it. <strong style="color:var(--wa)">Done!</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-head"><h3>📄 Generated bot.js Preview</h3>
+              <button class="btn btn-ghost btn-sm" onclick="showToast('📋 Code copied!','success')">Copy all</button>
+            </div>
+            <div class="code-block" style="border-radius:0;border:none;border-top:1px solid var(--border);max-height:320px;overflow-y:auto;white-space:pre;margin:0;font-size:0.72rem;line-height:1.7;padding:20px;">
+<span style="color:var(--text3)">// ══════════════════════════════════
+// WAHA — WhatsApp Automation Hub
+// bot.js  ·  Auto-generated
+// ══════════════════════════════════</span>
+
+<span style="color:var(--accent)">const</span> { Client, LocalAuth } = require(<span style="color:#98c379">'whatsapp-web.js'</span>);
+<span style="color:var(--accent)">const</span> qrcode = require(<span style="color:#98c379">'qrcode-terminal'</span>);
+<span style="color:var(--accent)">const</span> cron = require(<span style="color:#98c379">'node-cron'</span>);
+<span style="color:var(--accent)">const</span> fs = require(<span style="color:#98c379">'fs'</span>);
+
+<span style="color:var(--text3)">// ── Auto-Save Contacts ──</span>
+<span style="color:var(--accent)">const</span> CONTACTS_FILE = <span style="color:#98c379">'contacts.json'</span>;
+<span style="color:var(--accent)">let</span> contacts = fs.existsSync(CONTACTS_FILE)
+  ? JSON.parse(fs.readFileSync(CONTACTS_FILE)) : {};
+
+<span style="color:var(--accent)">function</span> <span style="color:var(--wa)">saveContact</span>(msg) {
+  <span style="color:var(--accent)">const</span> id = msg.from;
+  <span style="color:var(--accent)">if</span> (!contacts[id]) {
+    contacts[id] = {
+      phone: id.replace(<span style="color:#98c379">'@c.us'</span>, <span style="color:#98c379">''</span>),
+      savedAt: <span style="color:var(--accent)">new</span> Date().toISOString(),
+      messageCount: <span style="color:#e5c07b">0</span>
+    };
+  }
+  contacts[id].messageCount++;
+  contacts[id].lastSeen = <span style="color:var(--accent)">new</span> Date().toISOString();
+  fs.writeFileSync(CONTACTS_FILE, JSON.stringify(contacts, <span style="color:var(--accent)">null</span>, <span style="color:#e5c07b">2</span>));
+}
+
+<span style="color:var(--text3)">// ── Bot Rules ──</span>
+<span style="color:var(--accent)">const</span> rules = [
+  { trigger: <span style="color:#98c379">'hello'</span>, reply: <span style="color:#98c379">'👋 Hi! How can I help?'</span> },
+  { trigger: <span style="color:#98c379">'price'</span>, reply: <span style="color:#98c379">'💰 Pricing starts at ₦5,000.'</span> },
+  { trigger: <span style="color:#98c379">'hours'</span>, reply: <span style="color:#98c379">'🕐 Open Mon–Fri, 9AM–6PM.'</span> },
+  { trigger: <span style="color:#98c379">'human'</span>, reply: <span style="color:#98c379">'👤 Connecting you to an agent...'</span> },
+];
+
+client.on(<span style="color:#98c379">'message'</span>, async msg => {
+  saveContact(msg); <span style="color:var(--text3)">// Auto-save every sender</span>
+  <span style="color:var(--accent)">const</span> body = msg.body.toLowerCase();
+  <span style="color:var(--accent)">for</span> (<span style="color:var(--accent)">const</span> rule <span style="color:var(--accent)">of</span> rules) {
+    <span style="color:var(--accent)">if</span> (body.includes(rule.trigger)) {
+      <span style="color:var(--accent)">await</span> msg.reply(rule.reply);
+      <span style="color:var(--accent)">return</span>;
+    }
+  }
+  <span style="color:var(--text3)">// Fallback</span>
+  msg.reply(<span style="color:#98c379">'🙏 Thanks for reaching out! Type "help" for options.'</span>);
+});
+
+<span style="color:var(--text3)">// ── Scheduled Messages ──</span>
+cron.schedule(<span style="color:#98c379">'0 9 * * 1-5'</span>, async () => {
+  <span style="color:var(--accent)">const</span> chat = <span style="color:var(--accent)">await</span> client.getChatById(<span style="color:#98c379">'PHONE@c.us'</span>);
+  chat.sendMessage(<span style="color:#98c379">'🌅 Good morning!'</span>);
+});
+
+client.initialize();
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>📞 Need Help?</h3></div>
+            <div class="card-pad" style="display:flex;flex-direction:column;gap:10px;">
+              <button class="btn btn-outline" style="justify-content:flex-start;gap:12px;" onclick="showToast('📖 Opening docs...','info')"><span>📖</span> View full documentation</button>
+              <button class="btn btn-outline" style="justify-content:flex-start;gap:12px;" onclick="showToast('💬 Opening support chat...','info')"><span>💬</span> Chat with support</button>
+              <button class="btn btn-outline" style="justify-content:flex-start;gap:12px;" onclick="showToast('▶️ Opening video tutorial...','info')"><span>▶️</span> Watch video tutorial</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+
+<!-- ══════════════ MODALS ══════════════ -->
+
+<!-- Add Schedule Modal -->
+<div class="modal-overlay" id="modal-add-schedule">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>📅 New Scheduled Message</h2>
+      <button class="btn btn-ghost btn-icon" onclick="closeModal('modal-add-schedule')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group span2">
+          <div class="form-label">Recipient (phone or group name)</div>
+          <input class="form-input" placeholder="+234 901 234 5678 or 'Sales Team Group'" id="m-sched-to">
+        </div>
+        <div class="form-group">
+          <div class="form-label">Send Time</div>
+          <input class="form-input" type="time" value="09:00" id="m-sched-time">
+        </div>
+        <div class="form-group">
+          <div class="form-label">Repeat</div>
+          <select class="form-select" id="m-sched-repeat">
+            <option>Once</option>
+            <option>Daily</option>
+            <option>Weekly</option>
+            <option>Weekdays only</option>
+            <option>Monthly</option>
+          </select>
+        </div>
+        <div class="form-group span2">
+          <div class="form-label">Message</div>
+          <textarea class="form-textarea" id="m-sched-msg" placeholder="Type your message...">Good morning! 🌅 Just a reminder about your meeting today.</textarea>
+        </div>
+        <div class="form-group span2">
+          <div class="form-label">Label / Tag</div>
+          <input class="form-input" placeholder="e.g. Reminder, Follow-up, Birthday" id="m-sched-tag">
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('modal-add-schedule')">Cancel</button>
+      <button class="btn btn-wa" onclick="addScheduleFromModal()">＋ Add Schedule</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Contact Modal -->
+<div class="modal-overlay" id="modal-add-contact">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>👤 Add Contact</h2>
+      <button class="btn btn-ghost btn-icon" onclick="closeModal('modal-add-contact')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <div class="form-label">Full Name</div>
+          <input class="form-input" placeholder="e.g. Ada Okonkwo" id="m-c-name">
+        </div>
+        <div class="form-group">
+          <div class="form-label">Phone Number</div>
+          <input class="form-input" placeholder="+234 901 234 5678" id="m-c-phone">
+        </div>
+        <div class="form-group span2">
+          <div class="form-label">Tags (comma separated)</div>
+          <input class="form-input" placeholder="customer, vip, lead" id="m-c-tags">
+        </div>
+        <div class="form-group span2">
+          <div class="form-label">Notes</div>
+          <textarea class="form-textarea" rows="3" id="m-c-notes" placeholder="Any notes about this contact..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('modal-add-contact')">Cancel</button>
+      <button class="btn btn-wa" onclick="addContactFromModal()">Save Contact</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Bot Rule Modal -->
+<div class="modal-overlay" id="modal-add-rule">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>🤖 New Bot Rule</h2>
+      <button class="btn btn-ghost btn-icon" onclick="closeModal('modal-add-rule')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group span2">
+          <div class="form-label">Trigger Keywords (comma-separated)</div>
+          <input class="form-input" placeholder="hello, hi, hey, good morning" id="m-r-keywords">
+        </div>
+        <div class="form-group span2">
+          <div class="form-label">Auto-Reply Message</div>
+          <textarea class="form-textarea" id="m-r-reply" placeholder="What should the bot reply?">👋 Hi there! Thanks for reaching out. How can I help you today?</textarea>
+        </div>
+        <div class="form-group">
+          <div class="form-label">Icon / Emoji</div>
+          <input class="form-input" placeholder="👋" id="m-r-icon" value="💬">
+        </div>
+        <div class="form-group">
+          <div class="form-label">Priority</div>
+          <select class="form-select" id="m-r-priority">
+            <option>Normal</option>
+            <option>High (checked first)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('modal-add-rule')">Cancel</button>
+      <button class="btn btn-wa" onclick="addRuleFromModal()">＋ Add Rule</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Notification Modal -->
+<div class="modal-overlay" id="modal-add-notif">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>🔔 New Notification</h2>
+      <button class="btn btn-ghost btn-icon" onclick="closeModal('modal-add-notif')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group span2">
+          <div class="form-label">Notification Name</div>
+          <input class="form-input" placeholder="e.g. New Order Alert" id="m-n-name">
+        </div>
+        <div class="form-group span2">
+          <div class="form-label">Trigger Source</div>
+          <select class="form-select" id="m-n-trigger">
+            <option>📊 Google Sheets — new row</option>
+            <option>📧 Gmail — new email</option>
+            <option>🛒 New Order — e-commerce</option>
+            <option>📅 Google Calendar — event</option>
+            <option>💳 Payment Received</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <div class="form-label">Send To</div>
+          <input class="form-input" placeholder="+234 9XX XXX XXXX" id="m-n-to">
+        </div>
+        <div class="form-group">
+          <div class="form-label">Priority</div>
+          <select class="form-select">
+            <option>🟢 Normal</option>
+            <option>🔴 High</option>
+            <option>🟡 Low</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('modal-add-notif')">Cancel</button>
+      <button class="btn btn-wa" onclick="addNotifFromModal()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// ════════════════════════
+// DATA STORE
+// ════════════════════════
+let schedules = [
+  { time:'09:00', repeat:'Daily', name:'Morning Team Standup', recipient:'All Staff Group', active:true, tag:'Meeting' },
+  { time:'10:00', repeat:'Weekdays', name:'Meeting Reminder', recipient:'John Doe · +234 9XX', active:true, tag:'Reminder' },
+  { time:'14:30', repeat:'Once', name:'Sales Follow-Up', recipient:'Sales Team Group', active:true, tag:'Follow-up' },
+  { time:'17:00', repeat:'Daily', name:'End of Day Summary', recipient:'Manager · +234 8XX', active:true, tag:'Report' },
+  { time:'08:00', repeat:'Daily', name:'Good Morning Wishes', recipient:'Family Group', active:false, tag:'Personal' },
+  { time:'12:00', repeat:'Weekdays', name:'Lunch Reminder', recipient:'Personal', active:true, tag:'Reminder' },
+];
+
+let contacts = [
+  { name:'Ada Okonkwo', phone:'+234 901 234 5678', tags:['customer','vip'], color:'av-green', initials:'AO', notes:'High-value client', saved:'Auto-saved' },
+  { name:'Chike Eze', phone:'+234 802 345 6789', tags:['lead'], color:'av-blue', initials:'CE', notes:'Interested in premium plan', saved:'Manual' },
+  { name:'Ngozi Adeyemi', phone:'+234 703 456 7890', tags:['customer'], color:'av-purple', initials:'NA', notes:'', saved:'Auto-saved' },
+  { name:'Emeka Obi', phone:'+234 814 567 8901', tags:['vip','customer'], color:'av-warn', initials:'EO', notes:'Referred 3 clients', saved:'Auto-saved' },
+  { name:'Fatima Bello', phone:'+234 905 678 9012', tags:['lead'], color:'av-red', initials:'FB', notes:'Follow up on quote', saved:'Auto-saved' },
+  { name:'Tunde Alade', phone:'+234 816 789 0123', tags:['customer'], color:'av-green', initials:'TA', notes:'', saved:'Auto-saved' },
+];
+
+let botRules = [
+  { icon:'👋', keywords:['hello','hi','hey','good morning'], reply:'Hi there! Welcome! How can I assist you today? 😊', count:312, active:true },
+  { icon:'💰', keywords:['price','cost','how much','pricing'], reply:'Our pricing starts at ₦5,000/month. Type "quote" for a custom estimate!', count:87, active:true },
+  { icon:'🕐', keywords:['hours','open','available','when'], reply:'We are open Mon–Fri, 9 AM – 6 PM WAT. Weekends: 24h response.', count:54, active:true },
+  { icon:'📦', keywords:['order','delivery','track','status'], reply:'Please share your order number and I\'ll look it up right away! 🔍', count:201, active:true },
+  { icon:'👤', keywords:['human','agent','speak to someone','real person'], reply:'Of course! Connecting you to a human agent now. Please wait 2–3 minutes 🙏', count:29, active:true },
+];
+
+let triggers = [
+  { icon:'📊', name:'Google Sheets', desc:'New row trigger', active:true },
+  { icon:'📧', name:'Gmail', desc:'New email trigger', active:false },
+  { icon:'🛒', name:'New Order', desc:'E-commerce webhook', active:true },
+  { icon:'📅', name:'Calendar', desc:'Event reminders', active:true },
+  { icon:'💳', name:'Payment', desc:'Paystack / Flutterwave', active:false },
+  { icon:'⚠️', name:'System Alert', desc:'App / server errors', active:false },
+];
+
+let notifs = [
+  { icon:'📊', name:'Sheet Row Added', trigger:'Google Sheets', active:true },
+  { icon:'🛒', name:'New Order Alert', trigger:'E-commerce', active:true },
+  { icon:'📅', name:'Calendar Reminder', trigger:'Google Calendar', active:true },
+  { icon:'💸', name:'Payment Received', trigger:'Paystack', active:false },
+];
+
+const logs = [
+  { type:'ok', cat:'sched', time:'09:00', msg:'Morning standup sent to All Staff Group (14 members)' },
+  { type:'ok', cat:'contact', time:'09:01', msg:'Auto-saved new contact: +234 905 678 9012 (Fatima Bello)' },
+  { type:'ok', cat:'bot', time:'09:03', msg:'"price" keyword triggered → replied to +234 9XX XXX 0012' },
+  { type:'ok', cat:'notif', time:'09:15', msg:'Google Sheets: New row → Notification sent to Manager' },
+  { type:'ok', cat:'bot', time:'09:22', msg:'"hello" keyword triggered → replied to +234 8XX XXX 4421' },
+  { type:'warn', cat:'sched', time:'09:45', msg:'Scheduled message delayed 2 min: WhatsApp Web reconnecting...' },
+  { type:'ok', cat:'sched', time:'10:00', msg:'Meeting reminder sent to John Doe' },
+  { type:'ok', cat:'contact', time:'10:05', msg:'Auto-saved new contact: +234 816 789 0123 (Tunde Alade)' },
+  { type:'ok', cat:'notif', time:'10:12', msg:'New Order #2041 → Alert sent to Sales Team' },
+  { type:'ok', cat:'bot', time:'10:30', msg:'"order" keyword triggered → replied to +234 7XX XXX 9910' },
+  { type:'err', cat:'notif', time:'10:55', msg:'Gmail trigger failed: Auth token expired. Please reconnect.' },
+  { type:'ok', cat:'sched', time:'12:00', msg:'Lunch reminder sent to Personal number' },
+];
+
+// ════════════════════════
+// NAVIGATION
+// ════════════════════════
+function nav(page, el) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('panel-' + page).classList.add('active');
+  const titles = { dashboard:'Dashboard', contacts:'Contacts', schedule:'Message Scheduling', bot:'Support Bot', notifications:'Notifications', logs:'Activity Log', setup:'Setup Guide' };
+  document.getElementById('topbar-title').textContent = titles[page] || page;
+}
+
+// ════════════════════════
+// RENDER FUNCTIONS
+// ════════════════════════
+function renderSchedules() {
+  const items = schedules.map((s,i) => `
+    <div class="sched-item">
+      <div class="sched-time-block">
+        <div class="sched-time-val">${s.time}</div>
+        <div class="sched-time-rep">${s.repeat}</div>
+      </div>
+      <div class="sched-body">
+        <div class="sched-name">${s.name}</div>
+        <div class="sched-recipient">→ ${s.recipient} · <span style="color:var(--text2)">${s.tag}</span></div>
+      </div>
+      <span class="pill ${s.active?'pill-green':'pill-red'}">${s.active?'<span class="pill-dot"></span>Active':'Paused'}</span>
+      <div class="sched-actions">
+        <button class="btn btn-ghost btn-icon btn-sm" title="Toggle" onclick="toggleSchedule(${i})">${s.active?'⏸':'▶'}</button>
+        <button class="btn btn-ghost btn-icon btn-sm" title="Delete" onclick="deleteSchedule(${i})" style="color:var(--danger)">✕</button>
+      </div>
+    </div>
+  `).join('');
+  const el = document.getElementById('sched-main-list');
+  if(el) el.innerHTML = items;
+  const dash = document.getElementById('dash-sched-list');
+  if(dash) dash.innerHTML = schedules.slice(0,4).map((s,i) => `
+    <div class="sched-item">
+      <div class="sched-time-block">
+        <div class="sched-time-val">${s.time}</div>
+        <div class="sched-time-rep">${s.repeat}</div>
+      </div>
+      <div class="sched-body">
+        <div class="sched-name">${s.name}</div>
+        <div class="sched-recipient">${s.recipient}</div>
+      </div>
+      <span class="pill ${s.active?'pill-green':'pill-red'}">${s.active?'Active':'Paused'}</span>
+    </div>
+  `).join('');
+}
+
+function toggleSchedule(i) {
+  schedules[i].active = !schedules[i].active;
+  renderSchedules();
+  showToast(schedules[i].active ? '▶ Schedule resumed' : '⏸ Schedule paused', 'info');
+}
+function deleteSchedule(i) {
+  schedules.splice(i,1);
+  renderSchedules();
+  showToast('🗑 Schedule deleted', 'info');
+}
+
+function renderContacts(filter='all') {
+  const filtered = filter==='all' ? contacts : contacts.filter(c => c.tags.includes(filter));
+  const el = document.getElementById('contact-grid');
+  const countEl = document.getElementById('contact-count-h');
+  if(countEl) countEl.textContent = `(${filtered.length})`;
+  if(!el) return;
+  el.innerHTML = filtered.map((c,i) => `
+    <div class="contact-card">
+      <div class="contact-avatar ${c.color}">${c.initials}</div>
+      <div class="contact-name">${c.name}</div>
+      <div class="contact-phone">${c.phone}</div>
+      <div class="contact-tags">
+        ${c.tags.map(t => `<span class="pill pill-blue" style="font-size:0.65rem">${t}</span>`).join('')}
+        <span class="pill" style="background:rgba(255,255,255,0.04);color:var(--text3);border:1px solid var(--border);font-size:0.65rem">${c.saved}</span>
+      </div>
+      <div class="contact-actions">
+        <button class="btn btn-outline btn-sm" onclick="showToast('💬 Opening chat with ${c.name}','info')">💬 Message</button>
+        <button class="btn btn-ghost btn-sm btn-icon" onclick="deleteContact(${i})" style="color:var(--danger)">✕</button>
+      </div>
+    </div>
+  `).join('');
+  const nb = document.getElementById('nb-contacts');
+  if(nb) nb.textContent = contacts.length;
+}
+
+function deleteContact(i) {
+  const name = contacts[i].name;
+  contacts.splice(i,1);
+  renderContacts();
+  showToast(`🗑 ${name} removed`, 'info');
+}
+
+function filterContacts(f, btn) {
+  btn.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderContacts(f);
+}
+
+function renderBotRules() {
+  const el = document.getElementById('rule-list');
+  if(!el) return;
+  el.innerHTML = botRules.map((r,i) => `
+    <div class="rule-item">
+      <div class="rule-emoji">${r.icon}</div>
+      <div class="rule-body">
+        <div class="rule-keywords">${r.keywords.map(k=>`<span class="kw-chip">${k}</span>`).join('')}</div>
+        <div class="rule-reply">${r.reply}</div>
+        <div class="rule-meta"><span>🔁 ${r.count} triggers</span></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:center;">
+        <button class="toggle ${r.active?'on':''}" onclick="toggleRule(${i})"></button>
+        <button class="btn btn-ghost btn-icon btn-sm" style="color:var(--danger)" onclick="deleteRule(${i})">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleRule(i) { botRules[i].active = !botRules[i].active; renderBotRules(); }
+function deleteRule(i) { botRules.splice(i,1); renderBotRules(); showToast('🗑 Rule deleted','info'); }
+
+function renderTriggers() {
+  const el = document.getElementById('trigger-grid');
+  if(!el) return;
+  el.innerHTML = triggers.map((t,i) => `
+    <div class="trigger-card ${t.active?'active':''}" onclick="toggleTrigger(${i})">
+      <span class="trigger-icon">${t.icon}</span>
+      <div class="trigger-name">${t.name}</div>
+      <div class="trigger-desc">${t.desc}</div>
+    </div>
+  `).join('');
+}
+function toggleTrigger(i) {
+  triggers[i].active = !triggers[i].active;
+  renderTriggers();
+  showToast(triggers[i].active ? `✅ ${triggers[i].name} enabled` : `⏸ ${triggers[i].name} disabled`, triggers[i].active?'success':'info');
+}
+
+function renderNotifs() {
+  const el = document.getElementById('notif-list');
+  if(!el) return;
+  el.innerHTML = notifs.map((n,i) => `
+    <div class="sched-item">
+      <div style="font-size:26px;width:40px;text-align:center">${n.icon}</div>
+      <div class="sched-body">
+        <div class="sched-name">${n.name}</div>
+        <div class="sched-recipient">Trigger: ${n.trigger}</div>
+      </div>
+      <span class="pill ${n.active?'pill-green':'pill-red'}">${n.active?'<span class="pill-dot"></span>Active':'Off'}</span>
+      <div class="sched-actions">
+        <button class="btn btn-ghost btn-icon btn-sm" onclick="toggleNotif(${i})">${n.active?'⏸':'▶'}</button>
+        <button class="btn btn-ghost btn-icon btn-sm" style="color:var(--danger)" onclick="deleteNotif(${i})">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
+function toggleNotif(i) { notifs[i].active = !notifs[i].active; renderNotifs(); }
+function deleteNotif(i) { notifs.splice(i,1); renderNotifs(); showToast('🗑 Notification removed','info'); }
+
+function renderLogs(filter='all') {
+  const filtered = filter==='all' ? logs : logs.filter(l=>l.cat===filter);
+  const html = filtered.map(l => `
+    <div class="log-entry ${l.type}">
+      <div class="log-dot"></div>
+      <div class="log-time">${l.time}</div>
+      <div class="log-cat ${l.cat}">${l.cat}</div>
+      <div class="log-msg">${l.msg}</div>
+    </div>
+  `).join('');
+  const main = document.getElementById('main-log');
+  if(main) main.innerHTML = html || '<div class="empty-state"><div class="empty-icon">📋</div><p>No log entries</p></div>';
+  const dash = document.getElementById('dash-log');
+  if(dash) dash.innerHTML = logs.slice(0,6).map(l => `
+    <div class="log-entry ${l.type}">
+      <div class="log-dot"></div>
+      <div class="log-time">${l.time}</div>
+      <div class="log-cat ${l.cat}">${l.cat}</div>
+      <div class="log-msg">${l.msg}</div>
+    </div>
+  `).join('');
+}
+
+function filterLogs(f, btn) {
+  btn.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderLogs(f);
+}
+
+// ════════════════════════
+// MODAL ACTIONS
+// ════════════════════════
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if(e.target===m) m.classList.remove('open'); });
+});
+
+function addScheduleFromModal() {
+  const to = document.getElementById('m-sched-to').value || 'Unknown Recipient';
+  const time = document.getElementById('m-sched-time').value;
+  const repeat = document.getElementById('m-sched-repeat').value;
+  const msg = document.getElementById('m-sched-msg').value;
+  const tag = document.getElementById('m-sched-tag').value || 'Custom';
+  schedules.unshift({ time, repeat, name: tag || 'Scheduled Message', recipient: to, active: true, tag });
+  renderSchedules();
+  closeModal('modal-add-schedule');
+  showToast('✅ Schedule added!', 'success');
+  // Auto-log
+  logs.unshift({ type:'ok', cat:'sched', time: new Date().toTimeString().slice(0,5), msg: `New schedule created → ${to} at ${time} (${repeat})` });
+  renderLogs();
+}
+
+function addContactFromModal() {
+  const name = document.getElementById('m-c-name').value || 'Unknown';
+  const phone = document.getElementById('m-c-phone').value || 'No phone';
+  const tagsRaw = document.getElementById('m-c-tags').value;
+  const tags = tagsRaw ? tagsRaw.split(',').map(t=>t.trim()) : ['contact'];
+  const notes = document.getElementById('m-c-notes').value;
+  const colors = ['av-green','av-blue','av-purple','av-warn','av-red'];
+  const initials = name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+  contacts.unshift({ name, phone, tags, color: colors[contacts.length % colors.length], initials, notes, saved: 'Manual' });
+  renderContacts();
+  closeModal('modal-add-contact');
+  showToast(`✅ ${name} saved!`, 'success');
+  logs.unshift({ type:'ok', cat:'contact', time: new Date().toTimeString().slice(0,5), msg: `Manual contact saved: ${name} (${phone})` });
+  renderLogs();
+  const nb = document.getElementById('nb-contacts');
+  if(nb) nb.textContent = contacts.length;
+}
+
+function addRuleFromModal() {
+  const keywords = document.getElementById('m-r-keywords').value.split(',').map(k=>k.trim()).filter(Boolean);
+  const reply = document.getElementById('m-r-reply').value;
+  const icon = document.getElementById('m-r-icon').value || '💬';
+  if(!keywords.length) { showToast('⚠️ Please add at least one keyword','error'); return; }
+  botRules.unshift({ icon, keywords, reply, count: 0, active: true });
+  renderBotRules();
+  closeModal('modal-add-rule');
+  showToast('✅ Bot rule added!', 'success');
+}
+
+function addNotifFromModal() {
+  const name = document.getElementById('m-n-name').value || 'New Notification';
+  const triggerVal = document.getElementById('m-n-trigger').value;
+  const trigger = triggerVal.replace(/^[^\s]+\s/,'').split('—')[0].trim();
+  const icons = {'Google Sheets':'📊','Gmail':'📧','New Order':'🛒','Google Calendar':'📅','Payment':'💳'};
+  const icon = Object.keys(icons).find(k=>trigger.includes(k)) ? icons[Object.keys(icons).find(k=>trigger.includes(k))] : '🔔';
+  notifs.unshift({ icon, name, trigger, active: true });
+  renderNotifs();
+  closeModal('modal-add-notif');
+  showToast('✅ Notification created!', 'success');
+}
+
+// ════════════════════════
+// TOGGLE UTILITY
+// ════════════════════════
+function toggleEl(btn, labelId) {
+  btn.classList.toggle('on');
+  const on = btn.classList.contains('on');
+  const lbl = document.getElementById(labelId);
+  if(lbl) {
+    if(labelId==='autosave-toggle-txt') { lbl.textContent = on?'Active':'Inactive'; lbl.style.color = on?'var(--wa)':'var(--text3)'; }
+    else if(labelId==='ai-lbl') { lbl.textContent = `AI replies: ${on?'ON':'OFF'}`; lbl.style.color = on?'var(--wa)':'var(--text2)'; }
+    else if(labelId==='fallback-lbl') { lbl.textContent = `Fallback reply: ${on?'ON':'OFF'}`; }
+  }
+  showToast(on ? '✅ Feature enabled' : '⏸ Feature disabled', on?'success':'info');
+}
+
+// ════════════════════════
+// TOAST
+// ════════════════════════
+function showToast(msg, type='success') {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  const icons = { success:'✅', error:'❌', info:'ℹ️' };
+  toast.innerHTML = `<span>${icons[type]||'✅'}</span><span>${msg}</span>`;
+  container.appendChild(toast);
+  requestAnimationFrame(() => { requestAnimationFrame(() => toast.classList.add('show')); });
+  setTimeout(() => {
+    toast.classList.remove('show');
+    setTimeout(() => toast.remove(), 400);
+  }, 3000);
+}
+
+function copyTxt(btn, text) {
+  navigator.clipboard.writeText(text).catch(()=>{});
+  btn.textContent = 'Copied!';
+  setTimeout(()=>btn.textContent='Copy',2000);
+}
+
+// ════════════════════════
+// AUTO-SAVE SIMULATION
+// ════════════════════════
+setInterval(() => {
+  // silently "save" every 30s — badge already shows
+}, 30000);
+
+// ════════════════════════
+// CONNECTION STATE
+// ════════════════════════
+let connectionState  = 'disconnected';
+let connectedPhone   = '';
+let connectedName    = '';
+let qrPollInterval   = null;
+let qrSeconds        = 120;
+let qrCountdownTimer = null;
+
+const API = 'http://localhost:3000'; // bot.js local server
+
+// ─── Show / Hide overlay ─────────────────────────────────────
+function showConnectOverlay() {
+  document.getElementById('connect-overlay').classList.remove('hidden');
+  setQRState('waiting');
+  startPolling();
+}
+function hideConnectOverlay() {
+  document.getElementById('connect-overlay').classList.add('hidden');
+  stopPolling();
+}
+
+// ─── Click handler on conn buttons ───────────────────────────
+function handleConnClick() {
+  if (connectionState === 'connected') {
+    if (confirm(`Disconnect ${connectedPhone} from WAHA?\n\nAll automations will pause.`)) {
+      fetch(`${API}/disconnect`, { method: 'POST' })
+        .then(() => setConnectionState('disconnected'))
+        .catch(() => setConnectionState('disconnected'));
+      showToast('📴 WhatsApp disconnected', 'info');
+    }
+  } else {
+    showConnectOverlay();
+  }
+}
+
+// ─── Poll bot.js every 2s for QR / status ────────────────────
+function startPolling() {
+  stopPolling();
+  pollStatus(); // immediate first call
+  qrPollInterval = setInterval(pollStatus, 2000);
+}
+function stopPolling() {
+  clearInterval(qrPollInterval);
+  clearInterval(qrCountdownTimer);
+}
+
+async function pollStatus() {
+  try {
+    const res  = await fetch(`${API}/status`, { signal: AbortSignal.timeout(1500) });
+    const data = await res.json();
+
+    if (data.status === 'connected') {
+      stopPolling();
+      setQRState('connected_final');
+      setConnectionState('connected', `+${data.phone}`, data.name);
+      document.getElementById('conn-display-name').textContent  = data.name  || 'Connected!';
+      document.getElementById('conn-display-phone').textContent = `+${data.phone}`;
+
+    } else if (data.status === 'authenticated') {
+      setQRState('scanning');
+
+    } else if (data.status === 'qr_ready' && data.qr) {
+      // Real QR image from server
+      const img = document.getElementById('qr-real-img');
+      img.src = data.qr;
+      setQRState('waiting');
+      resetCountdown();
+
+    } else {
+      // Server running but no QR yet — show spinner
+      setQRState('loading');
+    }
+
+    // Hide "server not running" warning
+    document.getElementById('server-warn').style.display = 'none';
+
+  } catch (e) {
+    // bot.js not running — show helpful message
+    document.getElementById('server-warn').style.display = 'flex';
+    setQRState('no_server');
+  }
+}
+
+// ─── QR state switcher ────────────────────────────────────────
+function setQRState(state) {
+  ['state-loading','state-waiting','state-scanning',
+   'state-connected','state-no-server'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('hidden');
+  });
+
+  const map = {
+    loading:         'state-loading',
+    waiting:         'state-waiting',
+    scanning:        'state-scanning',
+    connected_final: 'state-connected',
+    no_server:       'state-no-server',
+  };
+  const target = document.getElementById(map[state]);
+  if (target) target.classList.remove('hidden');
+}
+
+function resetCountdown() {
+  clearInterval(qrCountdownTimer);
+  qrSeconds = 120;
+  const el = document.getElementById('qr-countdown');
+  if (el) el.textContent = qrSeconds;
+  qrCountdownTimer = setInterval(() => {
+    qrSeconds--;
+    const el = document.getElementById('qr-countdown');
+    if (el) el.textContent = qrSeconds;
+    if (qrSeconds <= 0) clearInterval(qrCountdownTimer);
+  }, 1000);
+}
+
+// ─── Enter dashboard after connection ────────────────────────
+function enterDashboard() {
+  hideConnectOverlay();
+  logs.unshift({ type:'ok', cat:'contact', time: new Date().toTimeString().slice(0,5),
+    msg: `WhatsApp linked: ${connectedPhone} · All automations activated` });
+  renderLogs();
+  showToast('🎉 WhatsApp connected! Automations are live.', 'success');
+}
+
+// ─── Set global connection state (UI) ────────────────────────
+function setConnectionState(state, phone, name) {
+  connectionState = state;
+  if (phone) connectedPhone = phone;
+  if (name)  connectedName  = name;
+
+  const dot       = document.getElementById('sidebar-conn-dot');
+  const btn       = document.getElementById('sidebar-conn-btn');
+  const sName     = document.getElementById('sidebar-conn-name');
+  const sSub      = document.getElementById('sidebar-conn-sub');
+  const chip      = document.getElementById('topbar-conn-chip');
+  const chipLbl   = document.getElementById('topbar-conn-label');
+  const banner    = document.getElementById('dash-conn-banner');
+  const bIcon     = document.getElementById('dash-conn-icon');
+  const bTitle    = document.getElementById('dash-conn-title');
+  const bDesc     = document.getElementById('dash-conn-desc');
+  const bAction   = document.getElementById('dash-conn-action');
+  const navBtn    = document.getElementById('nav-connect-btn');
+
+  if (state === 'connected') {
+    dot.style.background  = 'var(--wa)';
+    dot.style.boxShadow   = '0 0 8px var(--wa)';
+    btn.className         = 'sidebar-conn-btn connected';
+    sName.textContent     = connectedPhone;
+    sSub.textContent      = 'Connected · WhatsApp Web';
+    chip.className        = 'topbar-conn-chip connected';
+    chipLbl.textContent   = 'WhatsApp Connected';
+    banner.className      = 'conn-banner ok';
+    bIcon.textContent     = '✅';
+    bTitle.textContent    = 'WhatsApp Connected';
+    bTitle.style.color    = 'var(--wa)';
+    bDesc.textContent     = `Account ${connectedPhone} is linked. All automations are live.`;
+    bAction.textContent   = 'Manage →';
+    if (navBtn) navBtn.style.display = 'none';
+  } else {
+    dot.style.background  = 'var(--danger)';
+    dot.style.boxShadow   = '0 0 8px var(--danger)';
+    btn.className         = 'sidebar-conn-btn disconnected';
+    sName.textContent     = 'Not Connected';
+    sSub.textContent      = 'Click to connect WhatsApp';
+    chip.className        = 'topbar-conn-chip disconnected';
+    chipLbl.textContent   = 'Not Connected';
+    banner.className      = 'conn-banner warn';
+    bIcon.textContent     = '⚠️';
+    bTitle.textContent    = 'WhatsApp Not Connected';
+    bTitle.style.color    = 'var(--danger)';
+    bDesc.textContent     = 'Scan the QR code to link your account and activate all automations.';
+    bAction.textContent   = 'Connect Now →';
+    if (navBtn) navBtn.style.display = 'flex';
+  }
+}
+
+// ════════════════════════
+// INIT
+// ════════════════════════
+renderSchedules();
+renderContacts();
+renderBotRules();
+renderTriggers();
+renderNotifs();
+renderLogs();
+
+// Start disconnected, prompt connection
+setConnectionState('disconnected');
+setTimeout(() => showConnectOverlay(), 400);
+</script>
+</body>
+</html>
